@@ -137,6 +137,28 @@ def brent(n):
         c += 1
 
 
+def _isqrt(n):
+    """Integer square root using math.isqrt (Python 3.8+)."""
+    return isqrt(n)
+
+
+def _iroot(n, k):
+    """Integer k-th root: largest r such that r**k <= n. Binary search, no floats."""
+    if n < 2:
+        return n
+    lo, hi = 1, int(n ** (1.0 / k)) + 2
+    while lo <= hi:
+        mid = (lo + hi) >> 1
+        p = mid ** k
+        if p == n:
+            return mid
+        if p < n:
+            lo = mid + 1
+        else:
+            hi = mid - 1
+    return hi
+
+
 def _split(n, res):
     """Factor n (no prime factor below 4096) into res, ascending parts unordered."""
     stack = [n]
@@ -147,17 +169,20 @@ def _split(n, res):
         if m < BB or is_prime(m):
             res.append(m)
             continue
-        r = isqrt(m)
+        r = _isqrt(m)
         if r * r == m:
             push(r)
             push(r)
             continue
-        r = int(round(m ** (1.0 / 3.0)))
-        while r * r * r > m:
-            r -= 1
-        while (r + 1) * (r + 1) * (r + 1) <= m:
-            r += 1
+        r = _iroot(m, 3)
         if r * r * r == m:
+            push(r)
+            push(r)
+            push(r)
+            continue
+        r = _iroot(m, 4)
+        if r * r * r * r == m:
+            push(r)
             push(r)
             push(r)
             push(r)
